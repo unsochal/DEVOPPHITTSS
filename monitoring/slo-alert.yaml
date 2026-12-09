@@ -1,0 +1,36 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: devops-app-slo-alerts
+  namespace: monitoring
+  labels:
+    release: prometheus
+spec:
+  groups:
+    - name: devops-app.slo.rules
+      rules:
+        - alert: DevOpsAppAvailabilitySLOBreach
+          expr: |
+            (
+              sum(kube_deployment_status_replicas_available{namespace="staging", deployment="devops-app"})
+              /
+              sum(kube_deployment_spec_replicas{namespace="staging", deployment="devops-app"})
+            ) < 0.999
+          for: 1m
+          labels:
+            severity: critical
+            slo: availability
+          annotations:
+            summary: "Violación de SLO de disponibilidad en devops-app (staging)"
+            description: "La disponibilidad de réplicas de devops-app en el namespace staging cayó por debajo del 99.9% durante más de 1 minuto."
+
+        - alert: DevOpsAppPodCrashLooping
+          expr: |
+            rate(kube_pod_container_status_restarts_total{namespace="staging", pod=~"devops-app.*"}[5m]) > 0
+          for: 2m
+          labels:
+            severity: warning
+            slo: stability
+          annotations:
+            summary: "Reinicios detectados en pods de devops-app (staging)"
+            description: "El pod {{ $labels.pod }} en staging está presentando reinicios."
