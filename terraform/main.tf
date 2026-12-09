@@ -22,6 +22,20 @@ resource "azurerm_storage_account" "main" {
   account_replication_type = "LRS"
 }
 
+resource "random_string" "suffix" {
+  length  = 4
+  special = false
+  upper   = false
+}
+
+resource "azurerm_container_registry" "acr" {
+  name                = "acrdevops${var.environment}${random_string.suffix.result}"
+  resource_group_name = azurerm_resource_group.main.name
+  location            = azurerm_resource_group.main.location
+  sku                 = "Basic"
+  admin_enabled       = true
+}
+
 resource "azurerm_kubernetes_cluster" "aks" {
   oidc_issuer_enabled = true
   name                = "aks-${var.environment}-devops"
@@ -43,4 +57,10 @@ resource "azurerm_kubernetes_cluster" "aks" {
     environment = var.environment
     project     = "devops-academia"
   }
+}
+
+resource "azurerm_role_assignment" "aks_acr" {
+  scope                = azurerm_container_registry.acr.id
+  role_definition_name = "AcrPull"
+  principal_id         = azurerm_kubernetes_cluster.aks.kubelet_identity[0].object_id
 }

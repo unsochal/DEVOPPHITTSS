@@ -13,6 +13,16 @@ output "vnet_id" {
   description = "ID de la Virtual Network"
 }
 
+output "acr_name" {
+  value       = azurerm_container_registry.acr.name
+  description = "Nombre del Azure Container Registry"
+}
+
+output "acr_login_server" {
+  value       = azurerm_container_registry.acr.login_server
+  description = "Servidor de login del ACR"
+}
+
 output "aks_name" {
   value       = azurerm_kubernetes_cluster.aks.name
   description = "Nombre del clúster AKS"
