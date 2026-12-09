@@ -1,42 +1,35 @@
 import signal
-import sys
 import time
 
-app_running = True
 
-def graceful_shutdown(signum, frame):
-    """
-    Se ejecuta cuando Kubernetes envía SIGTERM (kill -TERM)
-    o cuando presionas Ctrl+C en desarrollo
-    """
-    global app_running
+def manejar_cierre(signum, frame):
+    """Maneja el cierre ordenado de la aplicación (Factor IX)"""
     print("\n⏹️  Señal de cierre recibida. Cerrando app limpiamente...")
-    app_running = False
-
-signal.signal(signal.SIGTERM, graceful_shutdown)
-signal.signal(signal.SIGINT, graceful_shutdown)
+    print("✅ App finalizada correctamente")
+    raise SystemExit(0)
 
 
-def saludo(nombre):
-    return f"Buenas tardes, {nombre}!"
+def sumar(a, b):
+    return a + b
 
 
-def despedida(nombre):
-    return f"Adiós, {nombre}!"
+def restar(a, b):
+    return a - b
+
+
+def multiplicar(a, b):
+    return a * b
+
+
+def dividir(a, b):
+    if b == 0:
+        raise ValueError("No se puede dividir por cero")
+    return a / b
 
 
 if __name__ == "__main__":
-    print("🚀 App iniciada. Presiona Ctrl+C para detener...")
-
-    print(saludo("DevOps"))
-    print(saludo("Mundo"))
-    print(despedida("DevOps"))
-
-    print("\n📱 App en espera (escuchando señales)...")
-    try:
-        while app_running:
-            time.sleep(1)
-    except KeyboardInterrupt:
-        pass
-
-    print("✅ App finalizada correctamente")
+    signal.signal(signal.SIGINT, manejar_cierre)
+    signal.signal(signal.SIGTERM, manejar_cierre)
+    print("📱 App en espera (escuchando señales)...")
+    while True:
+        time.sleep(1)
