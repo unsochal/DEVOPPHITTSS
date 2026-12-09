@@ -42,7 +42,8 @@ jobs:
       - name: Publicar resultados de tests
         uses: actions/upload-artifact@v4
         if: always()
-        w        w        w        w        w  gi        wnumber }}
+        with:
+          name: test-results-${{ github.run_number }}
           path: test-results/
           retention-days: 30
 
@@ -51,11 +52,14 @@ jobs:
 
       - name: Escaneo de seguridad con Trivy
         uses: aquasecurity/trivy-action@master
-        wi        wi        wi        ops-app:${{ github.sha }}
+        with:
+          image-ref: devops-app:${{ github.sha }}
           format: sarif
           output: trivy-results.sarif
           severity: HIGH,CRITICAL
-          exit-code:           exit-codeSubir resultados a GitHub Security
+          exit-code: '0'
+
+      - name: Subir resultados a GitHub Security
         uses: github/codeql-action/upload-sarif@v3
         if: always()
         with:
@@ -67,6 +71,8 @@ jobs:
         if: github.ref == 'refs/heads/main'
         run: |
           echo "${{ secrets.ACR_PASSWORD }}" | docker login \
-            "${{ secrets.ACR_LO            "${{ secrets.ACR_LO          ets.ACR_USERNAME }}" --password-stdin
-          docker tag devop          docker tag devop          docker tag devop        SERVER }}/devops-app:${{ github.sha }}
+            "${{ secrets.ACR_LOGIN_SERVER }}" \
+            -u "${{ secrets.ACR_USERNAME }}" --password-stdin
+          docker tag devops-app:${{ github.sha }} \
+            ${{ secrets.ACR_LOGIN_SERVER }}/devops-app:${{ github.sha }}
           docker push ${{ secrets.ACR_LOGIN_SERVER }}/devops-app:${{ github.sha }}
