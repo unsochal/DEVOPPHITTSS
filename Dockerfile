@@ -16,4 +16,4 @@ USER appuser
 
 EXPOSE 8000
 
-CMD ["pytest", "tests/", "-v"]
+CMD ["python", "-u", "app.py"]
